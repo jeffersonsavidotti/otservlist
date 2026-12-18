@@ -1,0 +1,27 @@
+{
+  "name": "@otservlist/worker",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@otservlist/shared": "*",
+    "bullmq": "^5.8.0",
+    "dotenv": "^16.4.5",
+    "fast-xml-parser": "^4.3.6",
+    "ioredis": "^5.4.1",
+    "ipaddr.js": "^2.2.0",
+    "maxmind": "^4.3.20",
+    "pg": "^8.11.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "@types/pg": "^8.11.6",
+    "tsx": "^4.10.5",
+    "typescript": "^5.4.5"
+  }
+}

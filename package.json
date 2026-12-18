@@ -1,0 +1,21 @@
+{
+  "name": "otservlist",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma de agregação, monitoramento e ranking em tempo real para Open Tibia",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run --workspaces --if-present build",
+    "dev:api": "npm run --workspace=@otservlist/api dev",
+    "dev:worker": "npm run --workspace=@otservlist/worker dev",
+    "dev:web": "npm run --workspace=@otservlist/web dev",
+    "test": "npm run --workspaces --if-present test",
+    "typecheck": "npm run --workspaces --if-present typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  }
+}

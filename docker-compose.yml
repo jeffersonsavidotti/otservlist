@@ -1,0 +1,112 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: otservlist_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: otservlist
+      POSTGRES_USER: otserv_admin
+      POSTGRES_PASSWORD: otserv_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./packages/database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./packages/database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U otserv_admin -d otservlist"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - otservlist_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: otservlist_redis
+    restart: unless-stopped
+    command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "no", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - otservlist_net
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: otservlist_api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://otserv_admin:otserv_password@postgres:5432/otservlist
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: super_secret_jwt_key_otservlist_2026
+      PIX_WEBHOOK_SECRET: secret_webhook_pix_key_2026
+      CORS_ORIGIN: http://localhost:3000
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - otservlist_net
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    container_name: otservlist_worker
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://otserv_admin:otserv_password@postgres:5432/otservlist
+      REDIS_URL: redis://redis:6379
+      CRAWL_INTERVAL_SECONDS: 90
+      WORKER_CONCURRENCY: 30
+      PROBE_TIMEOUT_MS: 4000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - otservlist_net
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: otservlist_web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      INTERNAL_API_URL: http://api:4000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    networks:
+      - otservlist_net
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  otservlist_net:
+    driver: bridge

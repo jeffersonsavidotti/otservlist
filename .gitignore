@@ -1,0 +1,43 @@
+# Dependências
+node_modules/
+.pnp
+.pnp.js
+
+# Build artifacts
+dist/
+build/
+.next/
+out/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Variáveis de ambiente
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Banco de dados e MaxMind
+data/
+*.mmdb
+GeoLite2-City.mmdb
+
+# IDE e Sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+venv/
+.venv/
+env/
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
